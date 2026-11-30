@@ -111,7 +111,10 @@ fun SettingsScreen(resumeTick: Int, onBack: (() -> Unit)?, onOpen: (String) -> U
                     .putExtra(Intent.EXTRA_TEXT, " أَذَان ‎ Lite \nPrayer Time and Notifications,  Qibla: \n$link")
                 context.startActivity(Intent.createChooser(share, "Share via"))
             })
-            SettingItem("Contact us", "Questions, suggestions, problems", icon = Icons.Default.Email, onClick = {
+            SettingItem(
+                "Contact us",
+                "Questions, suggestions, problems.\nNeed an app, website or CMS for your business? Contact me.",
+                icon = Icons.Default.Email, onClick = {
                 openInBrowser(context, CONTACT_URL)
             })
             HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))

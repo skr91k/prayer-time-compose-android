@@ -103,7 +103,6 @@ import shakir.swalah.ui.theme.AppColors
 import shakir.swalah.ui.theme.appBackground
 
 private const val BOOKS_URL = "https://islamicbooks2.web.app/"
-private const val COUNTER_URL = "https://utilitykit.web.app/counter"
 
 @Composable
 fun HomeScreen(
@@ -237,7 +236,7 @@ fun HomeScreen(
                 FabAction("Settings | الإعدادات", rememberVectorPainter(Icons.Default.Settings)) { onOpen(Routes.SETTINGS) },
                 FabAction("Month View", rememberVectorPainter(AppIcons.Calendar)) { onOpen(Routes.MONTH) },
                 FabAction("Islamic Books | مكتبة الكتب", rememberVectorPainter(AppIcons.Book)) { onOpenUrl(BOOKS_URL) },
-                FabAction("Counter | عداد", rememberVectorPainter(AppIcons.MoreHoriz)) { onOpenUrl(COUNTER_URL) },
+                FabAction("Counter | عداد", rememberVectorPainter(AppIcons.PlusOne)) { onOpen(Routes.COUNTER) },
             ),
         )
         */

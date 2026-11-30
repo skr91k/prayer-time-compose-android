@@ -22,6 +22,8 @@ val apiProps = Properties().apply {
 val apiServers: List<String> = apiProps.getProperty("api.servers", "").split(",").map { it.trim() }.filter { it.isNotEmpty() }
 val apiSecret: String = apiProps.getProperty("api.secret", "")
 val ipApiKey: String = apiProps.getProperty("ipapi.key", "")
+// Firebase (Counter tab): same project as the utilitykit web app. Blank = Counter shows "not configured".
+fun fb(key: String): String = apiProps.getProperty("firebase.$key", "")
 
 /** Writes res/xml/network_security_config.xml allowing plain HTTP to the API hosts only. */
 abstract class GenerateNetworkConfig : DefaultTask() {
@@ -56,6 +58,10 @@ android {
         buildConfigField("String", "API_SERVERS", "\"${apiServers.joinToString(",")}\"")
         buildConfigField("String", "API_SECRET", "\"$apiSecret\"")
         buildConfigField("String", "IPAPI_KEY", "\"$ipApiKey\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${fb("projectId")}\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${fb("apiKey")}\"")
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${fb("appId")}\"")
+        buildConfigField("String", "FIREBASE_WEB_CLIENT_ID", "\"${fb("webClientId")}\"")
     }
 
     signingConfigs {
@@ -73,6 +79,8 @@ android {
         debug {
             // Installs next to the Play Store app (which Play re-signs with its own key).
             applicationIdSuffix = ".debug"
+            // The debug package is its own Android app in Firebase.
+            buildConfigField("String", "FIREBASE_APP_ID", "\"${fb("appIdDebug")}\"")
             resValue("string", "app_name", "Adhan أذان Debug")
         }
         release {
@@ -127,6 +135,14 @@ dependencies {
     implementation("com.google.android.gms:play-services-location:21.3.0")
     // Play Services pulls in an old Fragment; activity-result APIs need >= 1.3.
     implementation("androidx.fragment:fragment:1.9.1")
+
+    // Counter tab: Firestore (offline cache on by default) + Auth (Google via Credential Manager, or Guest).
+    implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("com.google.firebase:firebase-auth")
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     testImplementation("junit:junit:4.13.2")
 }

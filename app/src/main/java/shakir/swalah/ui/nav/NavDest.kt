@@ -16,7 +16,7 @@ import shakir.swalah.ui.common.AppIcons
 enum class NavDest(val title: String, val route: String?, val url: String? = null, val tint: Boolean = true) {
     HOME("Home", Routes.HOME),
     REMINDERS("Reminders", Routes.REMINDERS),
-    COUNTER("Counter", null, url = "https://utilitykit.web.app/counter"),
+    COUNTER("Counter", Routes.COUNTER),
     QIBLA("Qibla", Routes.QIBLA),
     BOOKS("Books", null, url = "https://islamicbooks2.web.app/"),
     MONTH("Month", Routes.MONTH),
@@ -39,7 +39,7 @@ enum class NavDest(val title: String, val route: String?, val url: String? = nul
     fun icon(): Painter = when (this) {
         HOME -> rememberVectorPainter(Icons.Default.Home)
         REMINDERS -> rememberVectorPainter(AppIcons.Alarm)
-        COUNTER -> rememberVectorPainter(AppIcons.MoreHoriz)
+        COUNTER -> rememberVectorPainter(AppIcons.PlusOne)
         QIBLA -> rememberVectorPainter(AppIcons.Compass)
         BOOKS -> rememberVectorPainter(AppIcons.Book)
         MONTH -> rememberVectorPainter(AppIcons.Calendar)

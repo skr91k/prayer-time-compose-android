@@ -4,3 +4,11 @@ api.servers=http://203.0.113.10:8000,http://198.51.100.20:8000
 api.secret=change-me
 # ip-api.com Pro key, for the location picker's IP-based suggestion (blank = no suggestion).
 ipapi.key=
+# Firebase for the Counter tab (project shared with the utilitykit web app). From
+# `firebase apps:sdkconfig ANDROID <appId>`: api_key, mobilesdk_app_id (release + .debug), and the
+# client_type 3 (web) OAuth client id used for Google sign-in. Blank = Counter says "not configured".
+firebase.projectId=
+firebase.apiKey=
+firebase.appId=
+firebase.appIdDebug=
+firebase.webClientId=

@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import shakir.swalah.alarm.Reliability
 import shakir.swalah.ui.theme.appBackground
 
@@ -63,6 +64,8 @@ fun AppScaffold(
     actions: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     snackbar: SnackbarHostState? = null,
+    /** Up to two small lines, ellipsized at the end (for long names like adhkar). */
+    smallTitle: Boolean = false,
     content: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit,
 ) {
     Scaffold(
@@ -73,7 +76,17 @@ fun AppScaffold(
         snackbarHost = { snackbar?.let { SnackbarHost(it) } },
         topBar = {
             TopAppBar(
-                title = { Text(title, fontWeight = FontWeight.SemiBold) },
+                title = {
+                    // Direction from the text itself: an Arabic name laid out LTR loses its start when ellipsized.
+                    if (smallTitle) Text(
+                        title,
+                        style = MaterialTheme.typography.titleMedium.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                        lineHeight = 22.sp,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                    else Text(title, fontWeight = FontWeight.SemiBold)
+                },
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }

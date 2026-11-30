@@ -43,6 +43,7 @@ import shakir.swalah.alarm.AlarmService
 import shakir.swalah.alarm.ReminderScheduler
 import shakir.swalah.net.NetSync
 import shakir.swalah.data.SettingsStore
+import shakir.swalah.ui.counter.CounterScreen
 import shakir.swalah.ui.hijri.HijriCalendarScreen
 import shakir.swalah.ui.home.HomeScreen
 import shakir.swalah.ui.location.LocationScreen
@@ -57,6 +58,7 @@ import shakir.swalah.ui.theme.AdhanTheme
 object Routes {
     const val HOME = "home"
     const val REMINDERS = "reminders"
+    const val COUNTER = "counter"
     const val SETTINGS = "settings"
     const val ADHAN_TIME = "adhan_time"
     const val IQAMA = "iqama"
@@ -205,6 +207,7 @@ private fun AppNavigation(start: String, resumeTick: Int, shortcutRoute: String?
                 onSetLocation = { nav.navigate(Routes.LOCATION) }, newOnDate = date,
             )
         }
+        composable(Routes.COUNTER) { CounterScreen(onBack = { nav.close(Routes.COUNTER) }) }
         composable(Routes.QIBLA) { QiblaScreen(onBack = { nav.close(Routes.QIBLA) }) }
         composable(Routes.LOCATION) { LocationScreen(firstRun = false, onDone = { nav.close(Routes.LOCATION) }) }
         composable(Routes.LOCATION_FIRST) {
