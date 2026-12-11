@@ -53,8 +53,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Legacy app ended at 159 / 2.8.7; versionCode follows the version (4.0.6 -> 406).
-        versionCode = 406
-        versionName = "4.0.6"
+        versionCode = 407
+        versionName = "4.0.7"
         buildConfigField("String", "API_SERVERS", "\"${apiServers.joinToString(",")}\"")
         buildConfigField("String", "API_SECRET", "\"$apiSecret\"")
         buildConfigField("String", "IPAPI_KEY", "\"$ipApiKey\"")
