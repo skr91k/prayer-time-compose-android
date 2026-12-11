@@ -2,6 +2,7 @@ package shakir.swalah.ui.counter
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -68,6 +70,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -76,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
+import shakir.swalah.R
 import shakir.swalah.counter.CounterRepo
 import shakir.swalah.counter.CounterTask
 import shakir.swalah.counter.CounterView
@@ -190,20 +194,47 @@ private fun LoginPrompt(vm: CounterViewModel, onBack: () -> Unit) {
         Box(Modifier.padding(p).fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
             Column(
                 Modifier
+                    .widthIn(max = 340.dp)
                     .fillMaxWidth()
+                    .shadow(24.dp, RoundedCornerShape(20.dp), ambientColor = C.Accent, spotColor = C.Accent)
                     .background(Brush.linearGradient(listOf(C.Card, C.CardHigh)), RoundedCornerShape(20.dp))
-                    .border(2.dp, C.Gray, RoundedCornerShape(20.dp))
-                    .padding(28.dp),
+                    .border(1.dp, Color(0xFF34344A), RoundedCornerShape(20.dp))
+                    .padding(start = 28.dp, end = 28.dp, top = 36.dp, bottom = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("Login Required", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(8.dp))
-                Text("Please login to use the counter", color = C.Muted, textAlign = TextAlign.Center)
+                Box(
+                    Modifier
+                        .size(64.dp)
+                        .shadow(16.dp, CircleShape, ambientColor = C.Accent, spotColor = C.Accent)
+                        .background(C.Card, CircleShape)
+                        .border(3.dp, C.Accent, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { Text("+1", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+                Spacer(Modifier.height(18.dp))
+                Text("Sign in to count", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Text("Your counts are saved to your account", color = Color(0xFF8A8AA0), fontSize = 14.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(24.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    LoginButton("Google", !vm.signInBusy) { vm.signInGoogle(context) }
-                    LoginButton("Guest", !vm.signInBusy) { vm.signInGuest() }
+                Button(
+                    onClick = { vm.signInGoogle(context) },
+                    enabled = !vm.signInBusy,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF222222)),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Image(painterResource(R.drawable.ic_google), null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text("Continue with Google", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
+                Spacer(Modifier.height(10.dp))
+                OutlinedButton(
+                    onClick = { vm.signInGuest() },
+                    enabled = !vm.signInBusy,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, Color(0xFF44445E)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC8C8E0)),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) { Text("Continue as Guest", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
                 if (vm.signInBusy) {
                     Spacer(Modifier.height(16.dp))
                     CircularProgressIndicator(color = C.Accent)
@@ -215,18 +246,6 @@ private fun LoginPrompt(vm: CounterViewModel, onBack: () -> Unit) {
             }
         }
     }
-}
-
-@Composable
-private fun RowScope.LoginButton(text: String, enabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(1.dp, C.Gray),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFF1A1A1A), contentColor = Color.White),
-        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-    ) { Text(text) }
 }
 
 // ---------------- Task list ----------------
@@ -710,6 +729,16 @@ private fun CounterPage(vm: CounterViewModel, v: CounterView.Counter, onBack: ()
                     },
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
+                )
+                Text(
+                    "+${task.countAtOnce}",
+                    color = Color(0xFF22C55E),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = size * 0.16f, end = size * 0.16f),
                 )
             }
         }
