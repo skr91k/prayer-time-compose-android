@@ -71,6 +71,7 @@ import shakir.swalah.reminder.Reminder
 import shakir.swalah.reminder.ReminderStore
 import shakir.swalah.reminder.TimeBase
 import shakir.swalah.ui.RingingActivity
+import shakir.swalah.ui.common.ActiveReminders
 import shakir.swalah.ui.common.AppScaffold
 import shakir.swalah.ui.common.ReliabilityCard
 import shakir.swalah.ui.theme.AppColors
@@ -178,8 +179,11 @@ fun RemindersScreen(
             }
         },
     ) { padding ->
+      Column(Modifier.padding(padding).fillMaxSize()) {
+        // Stays put under the top bar while the list scrolls.
+        ActiveReminders(resumeTick, horizontalPadding = 16.dp)
         LazyColumn(
-            modifier = Modifier.padding(padding).fillMaxSize(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -265,6 +269,7 @@ fun RemindersScreen(
                 ) { Text("Test reminder (rings in 20 s)") }
             }
         }
+      }
     }
 
     if (confirmPause) {

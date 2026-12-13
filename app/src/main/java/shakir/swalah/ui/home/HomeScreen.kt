@@ -1,8 +1,5 @@
 package shakir.swalah.ui.home
 
-import shakir.swalah.ui.RingingActivity
-import shakir.swalah.reminder.ReminderStore
-import shakir.swalah.alarm.Notifications
 import android.Manifest
 import android.content.res.Configuration
 import androidx.compose.ui.platform.LocalConfiguration
@@ -25,12 +22,6 @@ import androidx.core.content.ContextCompat
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -96,6 +87,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import shakir.swalah.ui.common.ActiveReminders
 import shakir.swalah.ui.common.dpText
 import shakir.swalah.ui.common.sdp
 import shakir.swalah.ui.common.sdpText
@@ -231,7 +223,7 @@ fun HomeScreen(
                 }
             }
 
-            ActiveReminders(resumeTick, onOpenReminders = { onOpen(Routes.REMINDERS) })
+            ActiveReminders(resumeTick, horizontalPadding = 20.sdp, verticalPadding = 5.sdp, onOpenReminders = { onOpen(Routes.REMINDERS) })
 
             if (landscape) LandscapeTimes(state) else PortraitTimes(state)
         }
@@ -495,73 +487,3 @@ private fun openPlayStore(context: android.content.Context) {
     }
 }
 
-/**
- * Strip under the location line while a reminder is ringing or snoozed, so it can be found again
- * after its notification was swiped away. Hidden when there is nothing.
- */
-@Composable
-private fun ActiveReminders(resumeTick: Int, onOpenReminders: () -> Unit) {
-    val context = LocalContext.current
-    val ringingState by AlarmService.ringing.collectAsStateWithLifecycle()
-    val ringing = ringingState?.takeIf { !it.preview }
-    val version by ReminderStore.version.collectAsStateWithLifecycle()
-    // Re-check every 30 s so a snooze that ran out disappears.
-    var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { while (true) { delay(30_000); tick++ } }
-    val snoozed = remember(version, resumeTick, tick, ringing) {
-        val now = System.currentTimeMillis()
-        ReminderStore.all(context)
-            .filter { it.enabled && it.snoozedUntil > now && it.id != ringing?.id }
-            .sortedBy { it.snoozedUntil }
-    }
-
-    if (ringing != null) {
-        val name = ringing.label.ifBlank { "Reminder" }
-        ActiveStrip(
-            icon = "🔔",
-            text = "$name is ringing - tap for " + if (ringing.snoozable) "snooze / dismiss" else "stop",
-            color = MaterialTheme.colorScheme.primaryContainer,
-        ) { context.startActivity(RingingActivity.intent(context)) }
-    }
-    when (snoozed.size) {
-        0 -> {}
-        1 -> {
-            val r = snoozed.first()
-            ActiveStrip(
-                icon = "⏰",
-                text = "${r.label.ifBlank { "Reminder" }} snoozed until ${Notifications.formatTime(context, r.snoozedUntil)} - tap for snooze / dismiss",
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ) { context.startActivity(RingingActivity.dismissIntent(context, r.id)) }
-        }
-        else -> ActiveStrip(
-            icon = "⏰",
-            text = "${snoozed.size} reminders snoozed (next ${Notifications.formatTime(context, snoozed.first().snoozedUntil)}) - tap to see",
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            onClick = onOpenReminders,
-        )
-    }
-}
-
-@Composable
-private fun ActiveStrip(icon: String, text: String, color: Color, onClick: () -> Unit) {
-    // Slow blink so an alarm still going on is hard to miss.
-    val blink by rememberInfiniteTransition(label = "blink").animateFloat(
-        initialValue = 1f,
-        targetValue = 0.35f,
-        animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
-        label = "blinkAlpha",
-    )
-    Surface(
-        onClick = onClick,
-        color = color,
-        shape = RoundedCornerShape(8.dp),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.sdp, vertical = 5.sdp)
-            .graphicsLayer { alpha = blink },
-    ) {
-        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(icon, fontSize = 16.sp)
-            Spacer(Modifier.width(8.dp))
-            Text(text, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
-        }
-    }
-}
