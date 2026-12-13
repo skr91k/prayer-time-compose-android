@@ -23,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -251,7 +252,7 @@ private fun RingingScreen(dismissId: Int?, onFinished: () -> Unit) {
             Text(
                 when {
                     silent && pending == null -> "Snoozed for ${r.snoozeMinutes} min"
-                    silent -> "Dismiss snoozed alarm"
+                    silent -> r.label.ifBlank { "Reminder" }
                     else -> (if (r.preview) "Preview: " else "") + r.label.ifBlank { "Reminder" }
                 },
                 fontSize = 24.sp,
@@ -280,20 +281,29 @@ private fun RingingScreen(dismissId: Int?, onFinished: () -> Unit) {
                 }
                 showMath -> MathChallenge(
                     onSolved = { dismiss() },
-                    onCancel = { if (silent) onFinished() else showMath = false },
+                    onCancel = { showMath = false },
                     onInput = { lastTouch = System.currentTimeMillis() },
                 )
-                // Dismiss mode for a snoozed alarm: go straight to its dismiss rule.
-                silent && r.mathChallenge -> MathChallenge(
-                    onSolved = { ReminderController.dismissFully(context, r.id); done() },
-                    onCancel = onFinished,
-                    onInput = { lastTouch = System.currentTimeMillis() },
-                )
+                // Snoozed, not ringing: same choices as when ringing, Dismiss still follows its rule.
                 silent -> {
-                    Button(
-                        onClick = { ReminderController.dismissFully(context, r.id); done() },
-                        modifier = Modifier.fillMaxWidth().height(72.dp),
-                    ) { Text("Dismiss", fontSize = 22.sp) }
+                    if (pending != null) {
+                        Text(
+                            "Snoozed until ${timeFormat.format(ReminderStore.get(context, r.id)?.snoozedUntil ?: now)}",
+                            fontSize = 18.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        Button(
+                            onClick = { ReminderController.snooze(context, r.id); done() },
+                            modifier = Modifier.fillMaxWidth().height(96.dp),
+                        ) { Text("Snooze ${r.snoozeMinutes} min from now", fontSize = 22.sp) }
+                        Spacer(Modifier.height(32.dp))
+                    }
+                    OutlinedButton(
+                        onClick = { if (r.mathChallenge) showMath = true else dismiss() },
+                        modifier = Modifier.fillMaxWidth().height(64.dp),
+                    ) { Text(if (r.mathChallenge) "Dismiss (solve a quick sum)" else "Dismiss", fontSize = 18.sp) }
+                    Spacer(Modifier.height(8.dp))
                     TextButton(onClick = onFinished) { Text("Back") }
                 }
                 else -> {

@@ -37,6 +37,10 @@ object ReminderController {
             label = "Test reminder",
             base = TimeBase.FIXED,
             days = 0, // one-off: must not come back tomorrow
+            // Wake-up style with the sum, so every action (snooze, dismiss rule) can be tried.
+            autoStopSeconds = 0,
+            mathChallenge = true,
+            snoozeMinutes = 1,
             snoozedUntil = System.currentTimeMillis() + delayMs,
         )
         ReminderStore.upsert(context, test)
